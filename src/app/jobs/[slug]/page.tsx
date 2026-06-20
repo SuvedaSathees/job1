@@ -67,7 +67,18 @@ export default async function JobDetailsPage({ params }: Props) {
   // Fetch related jobs (from same category, status = active, excluding this job)
   const { data: relatedJobs } = await supabase
     .from("jobs")
-    .select("id, title, company, location, job_type, category, created_at")
+    .select(`
+      id,
+      title,
+      company,
+      location,
+      job_type,
+      category,
+      created_at,
+      companies:company_id (
+        logo_url
+      )
+    `)
     .eq("category", job.category)
     .eq("status", "active")
     .neq("id", job.id)

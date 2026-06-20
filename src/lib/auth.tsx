@@ -22,7 +22,12 @@ const Ctx = createContext<AuthCtx>({
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [role, setRole] = useState<Role>(null);
+  const [role, setRole] = useState<Role>(() => {
+    if (typeof window !== "undefined") {
+      return (localStorage.getItem("my_job_campus_role") as Role) || null;
+    }
+    return null;
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -36,21 +41,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .eq("user_id", s.user.id)
             .then(({ data }) => {
               const roles = (data ?? []).map((r) => r.role);
+              let computedRole: Role = null;
               if (s.user.email?.toLowerCase() === "infomyjobcampus@gmail.com") {
-                setRole("admin");
+                computedRole = "admin";
               } else {
-                setRole(
-                  roles.includes("admin")
-                    ? "admin"
-                    : roles.includes("jobseeker")
-                      ? "jobseeker"
-                      : null,
-                );
+                computedRole = roles.includes("admin")
+                  ? "admin"
+                  : roles.includes("jobseeker")
+                    ? "jobseeker"
+                    : null;
+              }
+              setRole(computedRole);
+              if (computedRole) {
+                localStorage.setItem("my_job_campus_role", computedRole);
+              } else {
+                localStorage.removeItem("my_job_campus_role");
               }
             });
         }, 0);
       } else {
         setRole(null);
+        localStorage.removeItem("my_job_campus_role");
       }
     });
 
@@ -75,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await supabase.auth.signOut();
           setRole(null);
           setSession(null);
+          localStorage.removeItem("my_job_campus_role");
         },
       }}
     >

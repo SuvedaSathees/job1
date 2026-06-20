@@ -155,7 +155,18 @@ export function JobsList({
     queryFn: async () => {
       let query = supabase
         .from("jobs")
-        .select("id,title,company,location,job_type,category,created_at")
+        .select(`
+          id,
+          title,
+          company,
+          location,
+          job_type,
+          category,
+          created_at,
+          companies:company_id (
+            logo_url
+          )
+        `)
         .order("created_at", { ascending: false });
       if (cat) query = query.eq("category", cat);
       if (loc) query = query.eq("location", loc);

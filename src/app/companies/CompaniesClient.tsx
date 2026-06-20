@@ -7,62 +7,6 @@ import { CompaniesList } from "@/components/site/CompaniesList";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-// Static list of 50 top IT companies as baseline
-const TOP_COMPANIES = [
-  { name: "Google", jobs: 12 },
-  { name: "Microsoft", jobs: 10 },
-  { name: "Apple", jobs: 8 },
-  { name: "Amazon", jobs: 15 },
-  { name: "Facebook (Meta)", jobs: 9 },
-  { name: "IBM", jobs: 7 },
-  { name: "Oracle", jobs: 6 },
-  { name: "Cisco", jobs: 5 },
-  { name: "Intel", jobs: 11 },
-  { name: "SAP", jobs: 4 },
-  { name: "Salesforce", jobs: 13 },
-  { name: "Adobe", jobs: 5 },
-  { name: "HP", jobs: 3 },
-  { name: "Dell Technologies", jobs: 6 },
-  { name: "Tencent", jobs: 9 },
-  { name: "Alibaba", jobs: 8 },
-  { name: "VMware", jobs: 4 },
-  { name: "Accenture", jobs: 14 },
-  { name: "Capgemini", jobs: 7 },
-  { name: "Infosys", jobs: 12 },
-  { name: "Wipro", jobs: 11 },
-  { name: "TCS", jobs: 13 },
-  { name: "HCL Technologies", jobs: 6 },
-  { name: "Cognizant", jobs: 9 },
-  { name: "Qualcomm", jobs: 5 },
-  { name: "Nvidia", jobs: 10 },
-  { name: "AMD", jobs: 4 },
-  { name: "Snap Inc.", jobs: 3 },
-  { name: "Twitter", jobs: 2 },
-  { name: "Lyft", jobs: 2 },
-  { name: "Uber", jobs: 8 },
-  { name: "Shopify", jobs: 5 },
-  { name: "Stripe", jobs: 4 },
-  { name: "Square", jobs: 3 },
-  { name: "Zoom", jobs: 6 },
-  { name: "Slack", jobs: 4 },
-  { name: "GitHub", jobs: 7 },
-  { name: "GitLab", jobs: 2 },
-  { name: "Atlassian", jobs: 5 },
-  { name: "ServiceNow", jobs: 4 },
-  { name: "Red Hat", jobs: 6 },
-  { name: "Docker", jobs: 3 },
-  { name: "MongoDB", jobs: 2 },
-  { name: "PayPal", jobs: 7 },
-  { name: "eBay", jobs: 3 },
-  { name: "Spotify", jobs: 5 },
-  { name: "Airbnb", jobs: 4 },
-  { name: "Netflix", jobs: 6 },
-  { name: "Dropbox", jobs: 2 },
-  { name: "SquareSpace", jobs: 1 },
-  { name: "ZoomInfo", jobs: 1 },
-  { name: "Zycus", jobs: 4 },
-  { name: "Zoho", jobs: 14 },
-];
 
 export default function CompaniesClient() {
   const { t } = useTranslation();
@@ -164,32 +108,6 @@ export default function CompaniesClient() {
       });
     });
 
-    // Merge static TOP_COMPANIES that don't match any DB company by name
-    TOP_COMPANIES.forEach((tc) => {
-      const nameLower = tc.name.toLowerCase();
-      const existsInDb = resultList.some((r) => r.name.toLowerCase() === nameLower);
-      if (existsInDb) return;
-
-      let jobsCount = tc.jobs;
-      const locations = new Set<string>();
-      const categories = new Set<string>();
-
-      const matchKey = Object.keys(companyJobsMap).find((k) => k.toLowerCase() === nameLower);
-      if (matchKey) {
-        jobsCount += companyJobsMap[matchKey].jobsCount;
-        companyJobsMap[matchKey].locations.forEach((l) => locations.add(l));
-        companyJobsMap[matchKey].categories.forEach((c) => categories.add(c));
-        delete companyJobsMap[matchKey];
-      }
-
-      resultList.push({
-        name: tc.name,
-        jobs: jobsCount,
-        slug: nameLower.replace(/[^a-z0-9]+/g, "-"),
-        locations,
-        categories,
-      });
-    });
 
     // Collect all available cities and categories from jobs to populate select filters
     const citiesSet = new Set<string>();

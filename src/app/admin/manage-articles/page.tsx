@@ -112,7 +112,14 @@ export default function ManageArticles() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-foreground truncate">{a.title}</div>
+                    <Link
+                      href={`/career-guidance/${a.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-foreground hover:text-primary hover:underline truncate block"
+                    >
+                      {a.title}
+                    </Link>
                     <div className="text-xs text-muted-foreground mt-0.5">
                       Slug: <span className="font-semibold">{a.slug}</span> &bull; By {a.author_name} &bull; Category: {a.category}
                     </div>
@@ -121,9 +128,9 @@ export default function ManageArticles() {
 
                 <div className="flex items-center gap-2 shrink-0">
                   {/* View Live */}
-                  <Link href={`/career-guidance/${a.slug}`}>
-                    <Button variant="outline" size="sm" className="h-8 w-8 p-0 cursor-pointer">
-                      <ExternalLink className="h-4 w-4" />
+                  <Link href={`/career-guidance/${a.slug}`} target="_blank" rel="noopener noreferrer">
+                    <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs font-semibold gap-1 cursor-pointer">
+                      <ExternalLink className="h-3.5 w-3.5" /> View
                     </Button>
                   </Link>
 

@@ -85,9 +85,16 @@ export function CompanyDetailsClient({ company, jobs }: CompanyDetailsClientProp
         <div className="space-y-8">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <h2 className="font-display text-xl font-bold text-foreground">About {company.name}</h2>
-            <p className="mt-3 text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap text-justify">
-              {company.description || `Learn more about careers and company culture at ${company.name}.`}
-            </p>
+            {company.description ? (
+              <div
+                className="mt-3 text-sm text-muted-foreground leading-relaxed text-justify space-y-4 html-content"
+                dangerouslySetInnerHTML={{ __html: company.description }}
+              />
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap text-justify">
+                {`Learn more about careers and company culture at ${company.name}.`}
+              </p>
+            )}
           </div>
 
           <div className="space-y-5">

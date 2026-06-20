@@ -448,31 +448,55 @@ export function ArticleDetailsClient({ article, relatedArticles }: ArticleDetail
               {relatedArticles.map((relPost) => (
                 <article
                   key={relPost.slug}
-                  className="group rounded-2xl border border-border/60 bg-card overflow-hidden shadow-soft hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col h-full"
+                  className="group overflow-hidden rounded-3xl border border-border/80 bg-card shadow-soft hover:shadow-[0_20px_40px_rgba(8,112,184,0.12)] hover:border-primary/20 hover:-translate-y-2 transition-all duration-300 flex flex-col h-full"
                 >
-                  <div className="h-28 bg-gradient-to-br from-secondary/50 to-[#f5ebe6]/20 p-3 flex items-center justify-center border-b border-border/40">
-                    <div className="w-full h-full max-w-[120px] relative">
-                      <BlogIllustration
-                        category={relPost.categories[0]}
-                        title={relPost.title}
-                        featured_image={relPost.featured_image}
+                  {/* Top Illustration container */}
+                  <div className="h-40 w-full bg-[#f5efe6]/70 flex items-center justify-center relative overflow-hidden border-b border-border/50 transition-transform duration-300">
+                    {relPost.featured_image ? (
+                      <img
+                        src={relPost.featured_image}
+                        alt={relPost.title}
+                        className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105 absolute inset-0"
                       />
-                    </div>
+                    ) : (
+                      <div className="w-full h-full max-w-[150px] p-4 transition-transform duration-500 group-hover:scale-105 flex items-center justify-center">
+                        <BlogIllustration
+                          category={relPost.categories[0]}
+                          title={relPost.title}
+                        />
+                      </div>
+                    )}
                   </div>
-                  <div className="p-4 flex flex-col flex-grow">
-                    <div className="flex items-center gap-2 mb-2 text-[10px] font-semibold text-muted-foreground">
-                      <span>{relPost.date}</span>
+
+                  {/* Card Content */}
+                  <div className="p-6 flex flex-col flex-grow">
+                    {/* Metadata block */}
+                    <div className="text-xs text-muted-foreground/85 font-semibold mb-3 space-y-1">
+                      <div className="text-muted-foreground/80 font-medium">{relPost.date}</div>
+                      <div className="text-muted-foreground/70 font-bold text-[11px] tracking-wide uppercase">
+                        {relPost.categories.join("   •   ")}
+                      </div>
                     </div>
-                    <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug flex-grow">
+
+                    {/* Title */}
+                    <h3 className="text-base font-extrabold text-[#0d1b3e] leading-snug group-hover:text-primary transition-colors duration-200 line-clamp-2 min-h-[44px]">
                       <Link href={`/career-guidance/${relPost.slug}`}>{relPost.title}</Link>
-                    </h4>
-                    <Link
-                      href={`/career-guidance/${relPost.slug}`}
-                      className="text-xs font-bold text-accent mt-4 inline-flex items-center gap-0.5 hover:text-accent/80"
-                    >
-                      {t("career.readMore")}{" "}
-                      <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 duration-200" />
-                    </Link>
+                    </h3>
+
+                    {/* Excerpt */}
+                    <p className="mt-3 text-xs text-muted-foreground/95 leading-relaxed flex-grow line-clamp-3">
+                      {relPost.excerpt}
+                    </p>
+
+                    {/* Bottom action link */}
+                    <div className="mt-5 pt-4 border-t border-border/50 flex items-center justify-between">
+                      <Link
+                        href={`/career-guidance/${relPost.slug}`}
+                        className="text-xs font-bold text-accent hover:underline flex items-center gap-1 transition-colors duration-150"
+                      >
+                        Read more <span className="font-sans font-semibold">&gt;</span>
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}

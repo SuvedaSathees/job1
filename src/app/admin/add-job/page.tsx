@@ -164,6 +164,25 @@ export default function AddJob() {
       return;
     }
 
+    // Auto-resolve duplicate slug conflicts by appending a suffix
+    let finalSlug = slug;
+    let isUnique = false;
+    let suffix = 1;
+    while (!isUnique) {
+      const { data, error: queryError } = await supabase
+        .from("jobs")
+        .select("id")
+        .eq("slug", finalSlug)
+        .maybeSingle();
+      if (queryError) break;
+      if (!data) {
+        isUnique = true;
+      } else {
+        finalSlug = `${slug}-${suffix}`;
+        suffix++;
+      }
+    }
+
     const { error } = await supabase.from("jobs").insert({
       title,
       company: selectedCompany.name, // sync for compatibility
@@ -188,7 +207,7 @@ export default function AddJob() {
       featured,
       published_date: publishedDate,
       status,
-      slug,
+      slug: finalSlug,
       seo_title: seoTitle || null,
       seo_description: seoDescription || null,
       focus_keyword: focusKeyword || null,

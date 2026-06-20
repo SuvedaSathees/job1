@@ -2,6 +2,7 @@
 
 import { useRouter, useParams } from "next/navigation";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { DashboardShell } from "@/components/site/DashboardShell";
 import { adminNav } from "@/lib/dashboard-nav";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,17 +11,15 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { checkSEO, type SEOCheckResult } from "@/lib/seo-checker";
 import { SEOScoreCard } from "@/components/site/SEOScoreCard";
-import { Newspaper, Upload, ChevronDown, ChevronUp } from "lucide-react";
+import { Newspaper, Upload, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import Image from "next/image";
 
 const ARTICLE_CATEGORIES = [
-  "Resume Building",
-  "Interview Preparation",
-  "Career Growth",
-  "Certifications",
-  "Salary Trends",
-  "AI Careers",
-  "Freshers Guidance",
+  "Interview",
+  "Jobs",
+  "Resume",
+  "Tips",
+  "Uncategorized",
 ];
 
 interface ArticleData {
@@ -47,7 +46,7 @@ export default function EditArticle() {
 
   // Form states
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Resume Building");
+  const [category, setCategory] = useState("Interview");
   const [authorName, setAuthorName] = useState("My Job Campus Editor");
   const [content, setContent] = useState("");
   const [featuredImage, setFeaturedImage] = useState("");
@@ -154,11 +153,32 @@ export default function EditArticle() {
     }
 
     setUpdating(true);
+
+    // Auto-resolve duplicate slug conflicts by appending a suffix
+    let finalSlug = slug;
+    let isUnique = false;
+    let suffix = 1;
+    while (!isUnique) {
+      const { data, error: queryError } = await supabase
+        .from("articles")
+        .select("id")
+        .eq("slug", finalSlug)
+        .neq("id", id) // Exclude current article
+        .maybeSingle();
+      if (queryError) break;
+      if (!data) {
+        isUnique = true;
+      } else {
+        finalSlug = `${slug}-${suffix}`;
+        suffix++;
+      }
+    }
+
     const { error } = await supabase
       .from("articles")
       .update({
         title,
-        slug,
+        slug: finalSlug,
         featured_image: featuredImage || null,
         category,
         author_name: authorName,
@@ -177,7 +197,12 @@ export default function EditArticle() {
       return;
     }
 
-    toast.success("Article updated successfully!");
+    toast.success("Article updated successfully!", {
+      action: {
+        label: "View Live",
+        onClick: () => window.open(`/career-guidance/${finalSlug}`, "_blank"),
+      },
+    });
     router.push("/admin/manage-articles");
   };
 
@@ -212,7 +237,21 @@ export default function EditArticle() {
                 type="text"
                 required
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  const newTitle = e.target.value;
+                  setTitle(newTitle);
+                  
+                  const lowerTitle = newTitle.toLowerCase();
+                  if (lowerTitle.includes("interview")) {
+                    setCategory("Interview");
+                  } else if (lowerTitle.includes("resume") || lowerTitle.includes("cv")) {
+                    setCategory("Resume");
+                  } else if (lowerTitle.includes("job") || lowerTitle.includes("work") || lowerTitle.includes("hiring")) {
+                    setCategory("Jobs");
+                  } else if (lowerTitle.includes("tips") || lowerTitle.includes("guide") || lowerTitle.includes("how to")) {
+                    setCategory("Tips");
+                  }
+                }}
                 placeholder="e.g. How to Build a Job-Ready Resume"
                 className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
@@ -289,6 +328,43 @@ export default function EditArticle() {
                   className="hidden"
                 />
               </label>
+            </div>
+          </div>
+
+          {/* Tags Preview */}
+          <div className="rounded-xl border border-border p-4 bg-secondary/15">
+            <div className="text-sm font-semibold text-foreground">Generated Tags Preview</div>
+            <div className="text-xs text-muted-foreground mt-0.5 mb-3">
+              Tags are automatically generated based on the Category and keywords in the Title.
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {(() => {
+                const tags = [];
+                const lowerTitle = title.toLowerCase();
+                if (category === "Interview") tags.push("Interview");
+                else if (category === "Jobs") tags.push("Job");
+                else if (category === "Resume") tags.push("Resume");
+                else if (category === "Tips") tags.push("Tips");
+                else if (category === "Career") tags.push("Career");
+                else if (category === "Future") tags.push("Future");
+                
+                if (lowerTitle.includes("career") && !tags.includes("Career")) tags.push("Career");
+                if (lowerTitle.includes("future") && !tags.includes("Future")) tags.push("Future");
+                if (lowerTitle.includes("interview") && !tags.includes("Interview")) tags.push("Interview");
+                if ((lowerTitle.includes("job") || lowerTitle.includes("work") || lowerTitle.includes("hiring")) && !tags.includes("Job")) tags.push("Job");
+                if ((lowerTitle.includes("resume") || lowerTitle.includes("cv")) && !tags.includes("Resume")) tags.push("Resume");
+                if ((lowerTitle.includes("tips") || lowerTitle.includes("guide") || lowerTitle.includes("how to")) && !tags.includes("Tips")) tags.push("Tips");
+
+                if (tags.length === 0) {
+                  return <span className="text-xs text-muted-foreground italic">No tags matching the current title or category.</span>;
+                }
+
+                return tags.map((t) => (
+                  <span key={t} className="px-2.5 py-1 bg-accent/15 text-accent rounded-full text-xs font-bold border border-accent/10">
+                    {t}
+                  </span>
+                ));
+              })()}
             </div>
           </div>
 
@@ -381,18 +457,27 @@ export default function EditArticle() {
           </div>
 
           {/* Form Actions */}
-          <div className="flex gap-3 pt-3 border-t border-border">
-            <Button type="submit" disabled={updating} className="rounded-full cursor-pointer">
-              {updating ? "Saving..." : "Save Changes"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/admin/manage-articles")}
-              className="rounded-full cursor-pointer"
-            >
-              Cancel
-            </Button>
+          <div className="flex items-center justify-between pt-3 border-t border-border">
+            <div className="flex gap-3">
+              <Button type="submit" disabled={updating} className="rounded-full cursor-pointer">
+                {updating ? "Saving..." : "Save Changes"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push("/admin/manage-articles")}
+                className="rounded-full cursor-pointer"
+              >
+                Cancel
+              </Button>
+            </div>
+            {slug && (
+              <Link href={`/career-guidance/${slug}`} target="_blank" rel="noopener noreferrer">
+                <Button type="button" variant="outline" className="rounded-full cursor-pointer flex items-center gap-1.5 font-semibold">
+                  <ExternalLink className="h-4 w-4" /> View Live Article
+                </Button>
+              </Link>
+            )}
           </div>
         </form>
       </div>

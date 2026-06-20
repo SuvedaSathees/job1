@@ -5,7 +5,7 @@ import Image from "next/image";
 import logo from "@/assets/logo.jpg";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, memo, useMemo } from "react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
@@ -31,6 +31,17 @@ export function DashboardShell({
   const router = useRouter();
   const pathname = usePathname();
 
+  const renderedNav = useMemo(() =>
+    nav.map((n) => {
+      const active =
+        pathname === n.to ||
+        (n.to !== "/admin" && n.to !== "/seeker" && n.to !== "/" && pathname.startsWith(n.to));
+      return (
+        <SidebarNavItem key={n.to} item={n} active={active} />
+      );
+    })
+  , [nav, pathname]);
+
   useEffect(() => {
     if (loading) return;
     if (!user) router.push(requireRole === "admin" ? "/auth/admin" : "/auth/login");
@@ -48,35 +59,21 @@ export function DashboardShell({
       <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-primary text-primary-foreground lg:flex">
         <Link
           href="/"
-          className="flex h-20 items-center justify-center border-b border-primary-foreground/10 px-5"
+          className="flex h-48 items-center justify-center border-b border-primary-foreground/10 px-5"
         >
-          <div className="bg-white rounded-2xl p-1.5 flex items-center justify-center w-full shadow-inner h-12 overflow-hidden">
+          <div className="bg-white rounded-2xl p-1.5 flex items-center justify-center w-full shadow-inner">
             <Image
               src={logo}
               alt="My Job Campus logo"
-              width={140}
-              height={36}
+              width={250}
+              height={230}
               className="object-contain"
               priority
             />
           </div>
         </Link>
         <nav className="flex-1 space-y-1 p-3">
-          {nav.map((n) => {
-            const active =
-              pathname === n.to ||
-              (n.to !== "/admin" && n.to !== "/seeker" && pathname.startsWith(n.to));
-            return (
-              <Link
-                key={n.to}
-                href={n.to}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "bg-primary-foreground/10 font-semibold" : "hover:bg-primary-foreground/5"}`}
-              >
-                {n.icon}
-                {n.label}
-              </Link>
-            );
-          })}
+          {renderedNav}
         </nav>
         <button
           onClick={() => signOut().then(() => router.push("/"))}
@@ -105,3 +102,15 @@ export function DashboardShell({
     </div>
   );
 }
+
+// Memoized navigation item to avoid unnecessary re-renders
+const SidebarNavItem = memo(({ item, active }: { item: NavItem; active: boolean }) => (
+  <Link
+    href={item.to}
+    prefetch={true}
+    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "bg-primary-foreground/10 font-semibold" : "hover:bg-primary-foreground/5"}`}
+  >
+    {item.icon}
+    {item.label}
+  </Link>
+));

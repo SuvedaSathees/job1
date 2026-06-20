@@ -17,14 +17,14 @@ const languages = [
   { code: "ml", name: "മലയാളം (Malayalam)" },
 ];
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ className }: { className?: string }) {
   const { currentLanguage, changeLanguage } = useTranslation();
 
   const activeLang = languages.find((l) => l.code === currentLanguage) || languages[0];
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-bold text-foreground/90 shadow-sm hover:shadow transition-all duration-300 hover:border-primary/20 cursor-pointer outline-none select-none">
+      <DropdownMenuTrigger className={`flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 font-bold text-foreground/90 shadow-sm hover:shadow transition-all duration-300 hover:border-primary/20 cursor-pointer outline-none select-none h-8 2xl:h-10 ${className || "text-xs"}`}>
         <Globe className="h-3.5 w-3.5 text-muted-foreground/80" />
         <span>{activeLang.name.split(" ")[0]}</span>
       </DropdownMenuTrigger>

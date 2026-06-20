@@ -494,10 +494,18 @@ function CareerGuidanceContent() {
                     className="group overflow-hidden rounded-3xl border border-border/80 bg-card shadow-soft hover:shadow-[0_20px_40px_rgba(8,112,184,0.12)] hover:border-primary/20 hover:-translate-y-2 transition-all duration-300 flex flex-col h-full animate-fade-in-up"
                   >
                     {/* Top Illustration container */}
-                    <div className="h-44 bg-[#f5efe6]/70 p-4 flex items-center justify-center relative overflow-hidden border-b border-border/50 group-hover:scale-[1.01] transition-transform duration-300">
-                      <div className="w-full h-full max-w-[180px] transition-transform duration-500 group-hover:scale-105">
-                        <BlogIllustration category={article.categories[0]} title={article.title} />
-                      </div>
+                    <div className="h-44 w-full bg-[#f5efe6]/70 flex items-center justify-center relative overflow-hidden border-b border-border/50 transition-transform duration-300">
+                      {article.featured_image ? (
+                        <img
+                          src={article.featured_image}
+                          alt={article.title}
+                          className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105 absolute inset-0"
+                        />
+                      ) : (
+                        <div className="w-full h-full max-w-[180px] p-4 transition-transform duration-500 group-hover:scale-105 flex items-center justify-center">
+                          <BlogIllustration category={article.categories[0]} title={article.title} />
+                        </div>
+                      )}
                     </div>
 
                     {/* Card Content */}

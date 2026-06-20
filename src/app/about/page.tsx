@@ -402,21 +402,13 @@ export default function About() {
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
-              <div className="p-6 flex flex-col flex-1 justify-between">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-foreground">
-                    {t("about.offer1Title")}
-                  </h3>
-                  <p className="mt-2 text-sm text-foreground/70 leading-relaxed">
-                    {t("about.offer1Desc")}
-                  </p>
-                </div>
-                <Link
-                  href="/jobs"
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
-                >
-                  {t("about.offerReadMore")} <ChevronRight className="h-4 w-4" />
-                </Link>
+              <div className="p-6">
+                <h3 className="font-display text-xl font-bold text-foreground">
+                  {t("about.offer1Title")}
+                </h3>
+                <p className="mt-2 text-sm text-foreground/70 leading-relaxed">
+                  {t("about.offer1Desc")}
+                </p>
               </div>
             </div>
 
@@ -430,21 +422,13 @@ export default function About() {
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
-              <div className="p-6 flex flex-col flex-grow justify-between">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-foreground">
-                    {t("about.offer2Title")}
-                  </h3>
-                  <p className="mt-2 text-sm text-foreground/70 leading-relaxed">
-                    {t("about.offer2Desc")}
-                  </p>
-                </div>
-                <Link
-                  href="/govt-jobs"
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
-                >
-                  {t("about.offerReadMore")} <ChevronRight className="h-4 w-4" />
-                </Link>
+              <div className="p-6">
+                <h3 className="font-display text-xl font-bold text-foreground">
+                  {t("about.offer2Title")}
+                </h3>
+                <p className="mt-2 text-sm text-foreground/70 leading-relaxed">
+                  {t("about.offer2Desc")}
+                </p>
               </div>
             </div>
 
@@ -458,21 +442,13 @@ export default function About() {
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
-              <div className="p-6 flex flex-col flex-grow justify-between">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-foreground">
-                    {t("about.offer3Title")}
-                  </h3>
-                  <p className="mt-2 text-sm text-foreground/70 leading-relaxed">
-                    {t("about.offer3Desc")}
-                  </p>
-                </div>
-                <Link
-                  href="/career-guidance"
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
-                >
-                  {t("about.offerReadMore")} <ChevronRight className="h-4 w-4" />
-                </Link>
+              <div className="p-6">
+                <h3 className="font-display text-xl font-bold text-foreground">
+                  {t("about.offer3Title")}
+                </h3>
+                <p className="mt-2 text-sm text-foreground/70 leading-relaxed">
+                  {t("about.offer3Desc")}
+                </p>
               </div>
             </div>
           </div>

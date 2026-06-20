@@ -17,6 +17,9 @@ export interface JobRow {
   job_type: string;
   category: string;
   created_at: string;
+  companies?: {
+    logo_url: string | null;
+  } | null;
 }
 
 interface Branding {
@@ -27,10 +30,22 @@ interface Branding {
 function getCompanyBranding(
   company: string | null | undefined,
   category: string | null | undefined,
+  logoUrl?: string | null,
 ): Branding {
   const comp = (company || "").toLowerCase();
   const cat = (category || "").toLowerCase();
   const compName = company || "Company";
+
+  if (logoUrl) {
+    return {
+      banner: (
+        <div className="absolute inset-0 bg-white flex items-center justify-center p-5 border-b border-border/40">
+          <img src={logoUrl} alt={`${compName} logo`} className="object-contain max-h-full max-w-full" />
+        </div>
+      ),
+      logo: null,
+    };
+  }
 
   // Government Jobs / NML Recruitment
   if (cat.includes("govt") || cat.includes("government") || comp.includes("nml")) {
@@ -236,7 +251,7 @@ const formatJobDate = (dateString?: string) => {
 };
 
 export function JobCard({ job }: { job: JobRow }) {
-  const branding = getCompanyBranding(job.company, job.category);
+  const branding = getCompanyBranding(job.company, job.category, job.companies?.logo_url);
 
   return (
     <Link
@@ -247,9 +262,11 @@ export function JobCard({ job }: { job: JobRow }) {
       <div className="relative h-32 w-full overflow-hidden">
         {branding.banner}
         {/* Floating Logo Badge */}
-        <div className="absolute -bottom-3 right-5 z-10 transition-transform duration-300 group-hover:scale-110">
-          {branding.logo}
-        </div>
+        {branding.logo && (
+          <div className="absolute -bottom-3 right-5 z-10 transition-transform duration-300 group-hover:scale-110">
+            {branding.logo}
+          </div>
+        )}
       </div>
 
       {/* Info Section */}

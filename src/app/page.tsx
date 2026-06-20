@@ -131,7 +131,18 @@ export default function Home() {
     queryFn: async () => {
       const { data } = await supabase
         .from("jobs")
-        .select("id,title,company,location,job_type,category,created_at")
+        .select(`
+          id,
+          title,
+          company,
+          location,
+          job_type,
+          category,
+          created_at,
+          companies:company_id (
+            logo_url
+          )
+        `)
         .order("created_at", { ascending: false })
         .limit(8);
       return (data ?? []) as JobRow[];

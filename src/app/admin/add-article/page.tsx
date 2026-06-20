@@ -13,13 +13,11 @@ import { Newspaper, Upload, ChevronDown, ChevronUp } from "lucide-react";
 import Image from "next/image";
 
 const ARTICLE_CATEGORIES = [
-  "Resume Building",
-  "Interview Preparation",
-  "Career Growth",
-  "Certifications",
-  "Salary Trends",
-  "AI Careers",
-  "Freshers Guidance",
+  "Interview",
+  "Jobs",
+  "Resume",
+  "Tips",
+  "Uncategorized",
 ];
 
 export default function AddArticle() {
@@ -30,7 +28,7 @@ export default function AddArticle() {
 
   // Form states
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Resume Building");
+  const [category, setCategory] = useState("Interview");
   const [authorName, setAuthorName] = useState("My Job Campus Editor");
   const [content, setContent] = useState("");
   const [featuredImage, setFeaturedImage] = useState("");
@@ -129,9 +127,28 @@ export default function AddArticle() {
       return;
     }
 
+    // Auto-resolve duplicate slug conflicts by appending a suffix
+    let finalSlug = slug;
+    let isUnique = false;
+    let suffix = 1;
+    while (!isUnique) {
+      const { data, error: queryError } = await supabase
+        .from("articles")
+        .select("id")
+        .eq("slug", finalSlug)
+        .maybeSingle();
+      if (queryError) break;
+      if (!data) {
+        isUnique = true;
+      } else {
+        finalSlug = `${slug}-${suffix}`;
+        suffix++;
+      }
+    }
+
     const { error } = await supabase.from("articles").insert({
       title,
-      slug,
+      slug: finalSlug,
       featured_image: featuredImage || null,
       category,
       author_name: authorName,
@@ -149,7 +166,12 @@ export default function AddArticle() {
       return;
     }
 
-    toast.success("Article published successfully!");
+    toast.success("Article published successfully!", {
+      action: {
+        label: "View Live",
+        onClick: () => window.open(`/career-guidance/${finalSlug}`, "_blank"),
+      },
+    });
     router.push("/admin/manage-articles");
   };
 
@@ -165,7 +187,21 @@ export default function AddArticle() {
                 type="text"
                 required
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  const newTitle = e.target.value;
+                  setTitle(newTitle);
+                  
+                  const lowerTitle = newTitle.toLowerCase();
+                  if (lowerTitle.includes("interview")) {
+                    setCategory("Interview");
+                  } else if (lowerTitle.includes("resume") || lowerTitle.includes("cv")) {
+                    setCategory("Resume");
+                  } else if (lowerTitle.includes("job") || lowerTitle.includes("work") || lowerTitle.includes("hiring")) {
+                    setCategory("Jobs");
+                  } else if (lowerTitle.includes("tips") || lowerTitle.includes("guide") || lowerTitle.includes("how to")) {
+                    setCategory("Tips");
+                  }
+                }}
                 placeholder="e.g. How to Build a Job-Ready Resume"
                 className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
@@ -242,6 +278,43 @@ export default function AddArticle() {
                   className="hidden"
                 />
               </label>
+            </div>
+          </div>
+
+          {/* Tags Preview */}
+          <div className="rounded-xl border border-border p-4 bg-secondary/15">
+            <div className="text-sm font-semibold text-foreground">Generated Tags Preview</div>
+            <div className="text-xs text-muted-foreground mt-0.5 mb-3">
+              Tags are automatically generated based on the Category and keywords in the Title.
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {(() => {
+                const tags = [];
+                const lowerTitle = title.toLowerCase();
+                if (category === "Interview") tags.push("Interview");
+                else if (category === "Jobs") tags.push("Job");
+                else if (category === "Resume") tags.push("Resume");
+                else if (category === "Tips") tags.push("Tips");
+                else if (category === "Career") tags.push("Career");
+                else if (category === "Future") tags.push("Future");
+                
+                if (lowerTitle.includes("career") && !tags.includes("Career")) tags.push("Career");
+                if (lowerTitle.includes("future") && !tags.includes("Future")) tags.push("Future");
+                if (lowerTitle.includes("interview") && !tags.includes("Interview")) tags.push("Interview");
+                if ((lowerTitle.includes("job") || lowerTitle.includes("work") || lowerTitle.includes("hiring")) && !tags.includes("Job")) tags.push("Job");
+                if ((lowerTitle.includes("resume") || lowerTitle.includes("cv")) && !tags.includes("Resume")) tags.push("Resume");
+                if ((lowerTitle.includes("tips") || lowerTitle.includes("guide") || lowerTitle.includes("how to")) && !tags.includes("Tips")) tags.push("Tips");
+
+                if (tags.length === 0) {
+                  return <span className="text-xs text-muted-foreground italic">No tags matching the current title or category.</span>;
+                }
+
+                return tags.map((t) => (
+                  <span key={t} className="px-2.5 py-1 bg-accent/15 text-accent rounded-full text-xs font-bold border border-accent/10">
+                    {t}
+                  </span>
+                ));
+              })()}
             </div>
           </div>
 

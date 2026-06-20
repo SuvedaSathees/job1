@@ -56,7 +56,18 @@ export default async function CompanyDetailsPage({ params }: Props) {
   // Fetch jobs for company
   const { data: jobs } = await supabase
     .from("jobs")
-    .select("id, title, company, location, job_type, category, created_at")
+    .select(`
+      id,
+      title,
+      company,
+      location,
+      job_type,
+      category,
+      created_at,
+      companies:company_id (
+        logo_url
+      )
+    `)
     .eq("company_id", company.id)
     .eq("status", "active")
     .order("created_at", { ascending: false });

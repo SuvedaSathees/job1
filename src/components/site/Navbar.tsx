@@ -40,12 +40,30 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { t, currentLanguage } = useTranslation();
-  const isLongLang = currentLanguage === "ta" || currentLanguage === "ml";
+  const isHindi = currentLanguage === "hi";
+  const isTelugu = currentLanguage === "te";
+  const isLongLang = currentLanguage !== "en" && !isHindi;
+
+  const navLinkFontSize = (isHindi || isTelugu)
+    ? "text-[13.5px] xl:text-[16.5px] 2xl:text-[19px]"
+    : isLongLang
+    ? "text-[12px] xl:text-[13.5px] 2xl:text-[16px]"
+    : "text-[13px] xl:text-[15.5px] 2xl:text-[18px]";
+
+  const buttonFontSize = (isHindi || isTelugu)
+    ? "text-[13px] xl:text-[15.5px] 2xl:text-[17.5px]"
+    : isLongLang
+    ? "text-[11.5px] xl:text-[13px] 2xl:text-[14.5px] px-2"
+    : "text-[12.5px] xl:text-[14.5px] 2xl:text-[16.5px]";
+
+  const navLinkGap = "xl:gap-[15px] 2xl:gap-[15px]";
+
+  const navLinkGapParent = "xl:gap-[50px] 2xl:gap-[50px]";
 
   return (
     <header className="sticky top-0 z-40 border-b-[10px] border-white bg-white text-foreground shadow-sm rounded-b-lg transition-all duration-300">
       <div
-        className={`mx-auto flex h-16 max-w-7xl items-center justify-between ${isLongLang ? "px-1.5 lg:px-3 xl:px-4" : "px-4 lg:px-8"}`}
+        className={`mx-auto flex h-16 w-full items-center justify-between xl:justify-start ${navLinkGapParent} ${isLongLang ? "pl-1.5 pr-1 lg:pl-3 lg:pr-2 xl:pl-4 xl:pr-2" : "pl-4 pr-2 xl:pl-4 xl:pr-2 2xl:pl-8 2xl:pr-4"}`}
       >
         <Link
           href="/"
@@ -56,13 +74,13 @@ export function Navbar() {
             alt="My Job Campus logo"
             width={160}
             height={160}
-            className={`object-contain mt-[50px] h-auto ${isLongLang ? "w-[115px] xl:w-[135px]" : "w-[130px] xl:w-[160px]"}`}
+            className={`object-contain mt-[50px] h-auto ${isLongLang ? "w-[110px] xl:w-[120px] 2xl:w-[135px]" : "w-[120px] xl:w-[130px] 2xl:w-[160px]"}`}
             priority
           />
         </Link>
 
         <nav
-          className={`hidden items-center ${isLongLang ? "gap-1 xl:gap-2.5" : "gap-2.5 xl:gap-5"} xl:flex translate-y-[3px] min-w-0 flex-shrink`}
+          className={`hidden items-center ${isLongLang ? "gap-1" : "gap-1.5"} ${navLinkGap} xl:flex ${currentLanguage === "en" ? "translate-y-[3px]" : "translate-y-0"} min-w-0 flex-shrink xl:mx-auto`}
         >
           {NAV.map((n) => {
             const active =
@@ -73,7 +91,8 @@ export function Navbar() {
               <Link
                 key={n.to}
                 href={n.to}
-                className={`font-medium transition-all duration-200 hover:text-primary hover:translate-y-[-1px] hover:scale-105 whitespace-nowrap ${isLongLang ? "text-[10.5px] xl:text-[12.5px]" : "text-xs xl:text-sm"} ${active ? "text-primary font-semibold border-b-2 border-primary pb-0.5" : "text-foreground/80"}`}
+                prefetch={true}
+                className={`font-medium transition-all duration-200 hover:text-primary hover:translate-y-[-1px] hover:scale-105 whitespace-nowrap ${navLinkFontSize} ${active ? "text-primary font-semibold border-b-2 border-primary pb-0.5" : "text-foreground/80 border-b-2 border-transparent pb-0.5"}`}
               >
                 {t(NAV_KEYS[n.to])}
               </Link>
@@ -81,7 +100,7 @@ export function Navbar() {
           })}
           <DropdownMenu>
             <DropdownMenuTrigger
-              className={`flex items-center gap-1 font-medium text-foreground/80 transition-all duration-200 hover:text-primary hover:translate-y-[-1px] cursor-pointer whitespace-nowrap ${isLongLang ? "text-[10.5px] xl:text-[12.5px]" : "text-xs xl:text-sm"}`}
+              className={`flex items-center gap-1 font-medium text-foreground/80 transition-all duration-200 hover:text-primary hover:translate-y-[-1px] cursor-pointer whitespace-nowrap ${navLinkFontSize}`}
             >
               {t("nav.resources")} <ChevronDown className="h-4 w-4" />
             </DropdownMenuTrigger>
@@ -100,23 +119,23 @@ export function Navbar() {
           </DropdownMenu>
           <Link
             href="/contact"
-            className={`font-medium transition-all duration-200 hover:text-primary hover:translate-y-[-1px] whitespace-nowrap ${isLongLang ? "text-[10.5px] xl:text-[12.5px]" : "text-xs xl:text-sm"} ${pathname === "/contact" ? "text-primary font-semibold border-b-2 border-primary pb-0.5" : "text-foreground/80"}`}
+            className={`font-medium transition-all duration-200 hover:text-primary hover:translate-y-[-1px] whitespace-nowrap ${navLinkFontSize} ${pathname === "/contact" ? "text-primary font-semibold border-b-2 border-primary pb-0.5" : "text-foreground/80 border-b-2 border-transparent pb-0.5"}`}
           >
             {t("nav.contactUs")}
           </Link>
         </nav>
 
         <div
-          className={`hidden items-center ${isLongLang ? "gap-1 xl:gap-2" : "gap-2.5 xl:gap-4"} xl:flex flex-shrink-0`}
+          className={`hidden items-center ${isLongLang ? "gap-1 xl:gap-1.5 2xl:gap-2" : "gap-1.5 xl:gap-2 2xl:gap-4"} xl:flex xl:ml-auto flex-shrink-0`}
         >
-          <LanguageSwitcher />
+          <LanguageSwitcher className={buttonFontSize} />
           {user ? (
             <>
-              <Link href={role === "admin" ? "/admin" : "/seeker"}>
+              <Link href={role === "admin" ? "/admin" : "/seeker"} prefetch={true}>
                 <Button
                   variant="outline"
-                  size={isLongLang ? "sm" : "default"}
-                  className={`rounded-full shadow-sm hover:shadow-md transition-all duration-300 ${isLongLang ? "text-[10px] xl:text-[12px] px-2" : "text-xs xl:text-sm"}`}
+                  size="sm"
+                  className={`rounded-full shadow-sm hover:shadow-md transition-all duration-300 h-8 px-3 2xl:h-10 2xl:px-4 ${buttonFontSize}`}
                 >
                   {t("nav.dashboard")}
                 </Button>
@@ -124,8 +143,8 @@ export function Navbar() {
               <Button
                 onClick={signOut}
                 variant="ghost"
-                size={isLongLang ? "sm" : "default"}
-                className={`rounded-full hover:bg-muted/80 ${isLongLang ? "text-[10px] xl:text-[12px] px-2" : "text-xs xl:text-sm"}`}
+                size="sm"
+                className={`rounded-full hover:bg-muted/80 h-8 px-3 2xl:h-10 2xl:px-4 ${buttonFontSize}`}
               >
                 {t("nav.signOut")}
               </Button>
@@ -133,8 +152,8 @@ export function Navbar() {
           ) : (
             <Link href="/auth/login">
               <Button
-                size={isLongLang ? "sm" : "default"}
-                className={`rounded-full shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer ${isLongLang ? "px-2.5 xl:px-3 text-[10px] xl:text-[12px]" : "px-5 xl:px-6 text-xs xl:text-sm"}`}
+                size="sm"
+                className={`rounded-full shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer h-8 px-3.5 2xl:h-10 2xl:px-6 ${buttonFontSize}`}
               >
                 {t("nav.signIn")}
               </Button>

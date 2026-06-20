@@ -6,12 +6,10 @@ import { adminNav } from "@/lib/dashboard-nav";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Briefcase,
-  FileText,
   Building2,
   BookOpen,
   CheckCircle,
   XCircle,
-  Clock,
   ArrowUpRight,
   TrendingUp,
 } from "lucide-react";
@@ -24,15 +22,6 @@ interface RecentJob {
   created_at: string;
 }
 
-interface RecentApp {
-  id: string;
-  created_at: string;
-  status: string;
-  jobs: {
-    title: string;
-  } | null;
-}
-
 export default function AdminDash() {
   const { data: dashData, isLoading } = useQuery({
     queryKey: ["admin-dashboard-stats-and-activities"],
@@ -43,24 +32,16 @@ export default function AdminDash() {
         { count: expiredJobs },
         { count: totalCompanies },
         { count: totalArticles },
-        { count: totalApps },
         { data: recentJobs },
-        { data: recentApps },
       ] = await Promise.all([
         supabase.from("jobs").select("id", { count: "exact", head: true }),
         supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "active"),
         supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "expired"),
         supabase.from("companies").select("id", { count: "exact", head: true }),
         supabase.from("articles").select("id", { count: "exact", head: true }),
-        supabase.from("applications").select("id", { count: "exact", head: true }),
         supabase
           .from("jobs")
           .select("id, title, company, created_at")
-          .order("created_at", { ascending: false })
-          .limit(5),
-        supabase
-          .from("applications")
-          .select("id, created_at, status, jobs(title)")
           .order("created_at", { ascending: false })
           .limit(5),
       ]);
@@ -71,9 +52,7 @@ export default function AdminDash() {
         expiredJobs: expiredJobs ?? 0,
         totalCompanies: totalCompanies ?? 0,
         totalArticles: totalArticles ?? 0,
-        totalApps: totalApps ?? 0,
         recentJobs: (recentJobs || []) as RecentJob[],
-        recentApps: (recentApps || []) as unknown as RecentApp[],
       };
     },
   });
@@ -115,7 +94,7 @@ export default function AdminDash() {
           </div>
 
           {/* Stats Grid */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
             <StatCard
               icon={<Briefcase />}
               label="Total Jobs"
@@ -146,85 +125,40 @@ export default function AdminDash() {
               value={dashData?.totalArticles ?? 0}
               colorClass="bg-amber-500/10 text-amber-600"
             />
-            <StatCard
-              icon={<FileText />}
-              label="Applications"
-              value={dashData?.totalApps ?? 0}
-              colorClass="bg-violet-500/10 text-violet-600"
-            />
           </div>
 
           {/* Recent Activities Section */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            {/* Recent Job Listings */}
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4 pb-2 border-b border-border">
-                <h3 className="font-bold text-foreground text-base flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-emerald-600" /> Recent Jobs Added
-                </h3>
-                <Link href="/admin/manage-jobs" className="text-xs font-bold text-accent hover:underline flex items-center gap-0.5">
-                  View All <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-              {dashData?.recentJobs && dashData.recentJobs.length > 0 ? (
-                <div className="space-y-3.5">
-                  {dashData.recentJobs.map((j) => (
-                    <div key={j.id} className="flex items-start justify-between gap-3 p-2 rounded-xl hover:bg-secondary/40 transition">
-                      <div className="min-w-0">
-                        <div className="font-semibold text-sm truncate text-foreground">{j.title}</div>
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          {j.company} &bull; {new Date(j.created_at).toLocaleDateString()}
-                        </div>
-                      </div>
-                      <Link href={`/jobs/${j.id}`}>
-                        <button className="h-7 w-7 rounded-full bg-secondary text-primary hover:bg-primary hover:text-white flex items-center justify-center transition cursor-pointer">
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </button>
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="py-8 text-center text-sm text-muted-foreground">No jobs posted yet.</div>
-              )}
+          {/* Recent Job Listings */}
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-4 pb-2 border-b border-border">
+              <h3 className="font-bold text-foreground text-base flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-emerald-600" /> Recent Jobs Added
+              </h3>
+              <Link href="/admin/manage-jobs" className="text-xs font-bold text-accent hover:underline flex items-center gap-0.5">
+                View All <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-
-            {/* Recent Applications */}
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-              <div className="flex items-center justify-between mb-4 pb-2 border-b border-border">
-                <h3 className="font-bold text-foreground text-base flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-emerald-600" /> Recent Applications
-                </h3>
-                <Link href="/admin/applications" className="text-xs font-bold text-accent hover:underline flex items-center gap-0.5">
-                  View All <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-              {dashData?.recentApps && dashData.recentApps.length > 0 ? (
-                <div className="space-y-3.5">
-                  {dashData.recentApps.map((a) => (
-                    <div key={a.id} className="flex items-start justify-between gap-3 p-2 rounded-xl hover:bg-secondary/40 transition">
-                      <div className="min-w-0">
-                        <div className="font-semibold text-sm truncate text-foreground">
-                          Applied for: {a.jobs?.title || "Unknown Job"}
-                        </div>
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          Submitted on {new Date(a.created_at).toLocaleDateString()}
-                        </div>
+            {dashData?.recentJobs && dashData.recentJobs.length > 0 ? (
+              <div className="space-y-3.5">
+                {dashData.recentJobs.map((j) => (
+                  <div key={j.id} className="flex items-start justify-between gap-3 p-2 rounded-xl hover:bg-secondary/40 transition">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-sm truncate text-foreground">{j.title}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        {j.company} &bull; {new Date(j.created_at).toLocaleDateString()}
                       </div>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full capitalize shrink-0 ${
-                        a.status === 'submitted' ? 'bg-blue-100 text-blue-800' :
-                        a.status === 'reviewed' ? 'bg-amber-100 text-amber-800' :
-                        'bg-emerald-100 text-emerald-800'
-                      }`}>
-                        {a.status}
-                      </span>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="py-8 text-center text-sm text-muted-foreground">No applications received yet.</div>
-              )}
-            </div>
+                    <Link href={`/jobs/${j.id}`}>
+                      <button className="h-7 w-7 rounded-full bg-secondary text-primary hover:bg-primary hover:text-white flex items-center justify-center transition cursor-pointer">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </button>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="py-8 text-center text-sm text-muted-foreground">No jobs posted yet.</div>
+            )}
           </div>
         </div>
       )}

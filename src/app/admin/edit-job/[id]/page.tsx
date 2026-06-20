@@ -208,6 +208,27 @@ export default function EditJob() {
     }
 
     setUpdating(true);
+
+    // Auto-resolve duplicate slug conflicts by appending a suffix
+    let finalSlug = slug;
+    let isUnique = false;
+    let suffix = 1;
+    while (!isUnique) {
+      const { data, error: queryError } = await supabase
+        .from("jobs")
+        .select("id")
+        .eq("slug", finalSlug)
+        .neq("id", id) // Exclude current job
+        .maybeSingle();
+      if (queryError) break;
+      if (!data) {
+        isUnique = true;
+      } else {
+        finalSlug = `${slug}-${suffix}`;
+        suffix++;
+      }
+    }
+
     const { error } = await supabase
       .from("jobs")
       .update({
@@ -233,7 +254,7 @@ export default function EditJob() {
         featured,
         published_date: publishedDate,
         status,
-        slug,
+        slug: finalSlug,
         seo_title: seoTitle || null,
         seo_description: seoDescription || null,
         focus_keyword: focusKeyword || null,

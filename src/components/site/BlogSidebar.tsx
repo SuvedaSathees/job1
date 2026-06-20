@@ -234,30 +234,7 @@ export function BlogSidebar({
         </ul>
       </div>
 
-      {/* 4. Tags Cloud */}
-      <div className="space-y-4">
-        <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-[#0d1b3e]">
-          {t("career.tagsTitle")}
-        </h4>
-        <div className="grid grid-cols-3 gap-1.5">
-          {["Career", "Future", "Interview", "Job", "Resume", "Tips"].map((tag) => {
-            const isSelected = activeTag === tag;
-            return (
-              <button
-                key={tag}
-                onClick={() => handleTagClick(tag)}
-                className={`py-1.5 rounded-full text-[10.5px] font-bold border text-center transition-all duration-300 shadow-sm cursor-pointer w-full truncate px-0.5 ${
-                  isSelected
-                    ? "bg-[#006000] text-white border-transparent scale-105"
-                    : "bg-white border-[#e5d8cc] text-[#0d1b3e]/85 hover:bg-[#006000] hover:text-white hover:border-transparent hover:-translate-y-0.5"
-                }`}
-              >
-                {tag}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* Tag cloud removed per user request */}
     </aside>
   );
 }

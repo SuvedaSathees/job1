@@ -1,13 +1,15 @@
-import { Briefcase, FileText, LayoutDashboard, PlusCircle, User, ListChecks, Building2, BookOpen } from "lucide-react";
+import { Briefcase, FileText, LayoutDashboard, PlusCircle, User, ListChecks, Building2, BookOpen, Home } from "lucide-react";
 import type { NavItem } from "@/components/site/DashboardShell";
 
 export const adminNav: NavItem[] = [
+  { to: "/", label: "Home", icon: <Home className="h-4 w-4" /> },
   { to: "/admin", label: "Dashboard", icon: <LayoutDashboard className="h-4 w-4" /> },
+  { to: "/admin/add-company", label: "Add Company", icon: <PlusCircle className="h-4 w-4" /> },
   { to: "/admin/add-job", label: "Add Job", icon: <PlusCircle className="h-4 w-4" /> },
   { to: "/admin/manage-jobs", label: "Manage Jobs", icon: <Briefcase className="h-4 w-4" /> },
   { to: "/admin/manage-companies", label: "Companies", icon: <Building2 className="h-4 w-4" /> },
   { to: "/admin/manage-articles", label: "Career Guidance", icon: <BookOpen className="h-4 w-4" /> },
-  { to: "/admin/applications", label: "Applications", icon: <FileText className="h-4 w-4" /> },
+  // { to: "/admin/applications", label: "Applications", icon: <FileText className="h-4 w-4" /> },
 ];
 
 export const seekerNav: NavItem[] = [
